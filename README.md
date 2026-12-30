@@ -67,7 +67,7 @@ Sensitive details are intentionally omitted.
 
 | NAS path | 	Container path |	Purpose |
 |---|---|---|
-| /volume1/docker/glance/config |	/app/config	| glance.yml dashboard config |
+| `/volume1/docker/glance/config` |	`/app/config`	| glance.yml dashboard config |
 
  **Update steps:** back up the config folder, stop the project, pull the new image, start it, confirm the page loads
 
