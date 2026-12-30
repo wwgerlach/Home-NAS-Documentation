@@ -1,0 +1,45 @@
+# docker-compose.yml
+services:
+  glance:
+    container_name: glance
+    image: glanceapp/glance
+    restart: unless-stopped
+    volumes:
+      - ./config:/app/config
+    ports:
+      - 8080:8080
+    environment:
+      - "PIHOLE_PASSWORD=<redacted>"
+
+---
+# config/glance.yml
+pages:
+  - name: Home
+    columns:
+      - size: small
+        widgets:
+          - type: calendar
+      - size: full
+        widgets:
+          - type: monitor
+            title: Services
+            sites:
+              - title: DSM
+                url: http://NAS-IP:5000
+              - title: Jellyfin
+                url: http://NAS-IP:8096
+          - type: dns-stats
+            service: pihole-v6
+            url: http://NAS-IP:8081
+            password: ${PIHOLE_PASSWORD}
+      - size: small
+        widgets:
+          - type: server-stats
+            servers:
+              - type: local
+                name: NAS
+          - type: releases
+            repositories:
+              - glanceapp/glance
+              - pi-hole/docker-pi-hole
+              - jellyfin/jellyfin
