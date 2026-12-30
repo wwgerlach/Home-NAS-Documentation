@@ -8,7 +8,7 @@ Sensitive details are intentionally omitted.
 
   **Purpose:** File storage, backups, media server, DNS and VPN
   
-  **Last updated:** 12/29/26
+  **Last updated:** 12/30/26
   
   ![Network diagram](images/network-diagram.png)
 
@@ -57,9 +57,9 @@ Sensitive details are intentionally omitted.
 ### Glance
 
  - **What it does:** Dashboard for service status, Pi-hole stats, NAS resource use and release notices
- - **Compose file:** volume1/docker/glance/docker-compose.yml; YAML config
- - **Runs in:** Container Manager, compose project glance
- - **Image:** glanceapp/glance (no version pinned)
+ - **Compose file:** `volume1/docker/glance/docker-compose.yml`; [YAML config](files/glance-config.yaml)
+ - **Runs in:** Container Manager, compose project `glance`
+ - **Image:** `glanceapp/glance` (no version pinned)
  - **Web page:** port 8080, plain HTTP, on the LAN or over Tailscale
  - **Pi-hole widget password:** passed in as PIHOLE_PASSWORD (kept out of the repo)
 
@@ -76,7 +76,7 @@ Sensitive details are intentionally omitted.
 ### Jellyfin
 
   - **What it does:** Media server
-  - **Compose file:** `volume1/docker/jellyfin/compose.yaml`; ![YAML config](files/jellyfin-config.yaml)
+  - **Compose file:** `volume1/docker/jellyfin/compose.yaml`; [YAML config](files/jellyfin-config.yaml)
   - **Image:** `jellyfin/jellyfin:12.4`
   - **Version (checked Dec 2026):** Server 12.4, Web 12.4, Build 12.4
   - **Runs in:** Container Manager, compose project `jellyfin`
@@ -90,15 +90,14 @@ Sensitive details are intentionally omitted.
   | `/volume1/docker/jellyfin/cache` | `/cache` | Cache and transcode temp files |
   | `/volume1/jellyfin` | `/media` (read-only) | Media library |
 
-  **Update steps:** back up the config folder, stop the project,
-  pull the new image, start it, verify the library loads
+  **Update steps:** back up the config folder, stop the project, pull the new image, start it, verify the library loads
   
   **Known issues:** none so far
 
 ### Pi-hole
 
   - **What it does:** Network-wide DNS filtering / ad blocking
-  - **Compose file:** `volume1/docker/pihole/compose.yaml`; ![YAML config](files/pihole-config.yaml)
+  - **Compose file:** `volume1/docker/pihole/compose.yaml`; [YAML config](files/pihole-config.yaml)
   - **Runs in:** Container Manager, compose project `pihole` 
   - **Image:** `pihole/pihole:2026.11.0`
   - **Versions (checked Dec 2026):** Core v6.6, FTL v6.9, Web v6.6.1
