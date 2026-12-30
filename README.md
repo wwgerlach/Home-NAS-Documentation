@@ -2,7 +2,7 @@
 
 Documentation for my Synology NAS: hardware, network layout,
 accounts and permissions, services, backups, and troubleshooting.
-Sensitive details (passwords, keys, exact IPs) are intentionally omitted.
+Sensitive details are intentionally omitted.
 
 ## Overview
 
@@ -54,6 +54,25 @@ Sensitive details (passwords, keys, exact IPs) are intentionally omitted.
 
 ## Services & Containers
 
+### Glance
+
+ - **What it does:** Dashboard for service status, Pi-hole stats, NAS resource use and release notices
+ - **Compose file:** volume1/docker/glance/docker-compose.yml; YAML config
+ - **Runs in:** Container Manager, compose project glance
+ - **Image:** glanceapp/glance (no version pinned)
+ - **Web page:** port 8080, plain HTTP, on the LAN or over Tailscale
+ - **Pi-hole widget password:** passed in as PIHOLE_PASSWORD (kept out of the repo)
+
+ **Paths:**
+
+| NAS path | 	Container path |	Purpose |
+|---|---|---|
+| /volume1/docker/glance/config |	/app/config	| glance.yml dashboard config |
+
+ **Update steps:** back up the config folder, stop the project, pull the new image, start it, confirm the page loads
+
+ **Known issues:** weather widget times out
+ 
 ### Jellyfin
 
   - **What it does:** Media server
@@ -139,23 +158,31 @@ Sensitive details (passwords, keys, exact IPs) are intentionally omitted.
 
 ## Troubleshooting Log
   
-### Windows error 1219 when mapping a second share:
+### Windows error 1219 when mapping a second share (Dec 2026):
 
+  - **Status:** Resolved.
   - **Symptom:** Windows returned error 1219 when mapping the jellyfin share alongside storage-pool.
   - **Cause:** Windows doesn't allow one user to connect to the same server name with more than one set of credentials.
   - **Resolution:** Mapped both shares through the same LAN address (\\10.0.0.131\storage-pool and \\10.0.0.131\jellyfin), signed in with the same account, File-storage.
 
-### "Not accessible / no permission" when mapping the Jellyfin share:
+### "Not accessible / no permission" when mapping the Jellyfin share (Dec 2026):
 
+  - **Status:** Resolved.
   - **Symptom:** Mapping \\10.0.0.131\jellyfin as Media failed, while connecting through the NAS's Tailscale IP worked without a login prompt.
   - **Likely cause (unconfirmed):** Windows treats the two addresses as separate servers, so it may have been reusing a different saved login for each.
   - **Resolution:** Used File-storage for the Windows drive mappings and kept Media for the container only, rather than creating another account.
 
 ### DNS timeouts and "server not found" while Hyper Backup was running (Dec 2026):
 
-  - **Status:** likely cause found, permanent fix not yet verified.
+  - **Status:** Temporarily fixed.
   - **Symptoms:** Internet slowed to a crawl during the backup. After configuration changes, including a backup speed limit, Firefox showed "server not found" or loaded pages very slowly.
   - **Likely cause:** Disk utilization hit 100% during the backup (memory was at 73%), which appears to stall Pi-hole. Tailscale DNS depends on Pi-hole, so lookups failed on the PC.
   - **Workaround:** tailscale set --accept-dns=false, then ipconfig /flushdns. This bypasses Pi-hole on that PC. Undo with tailscale set --accept-dns=true.
   - **To do:** Move Pi-hole to a Raspberry Pi, so the DNS isn't taken down by the NAS job.
-  
+
+### Glance weather widget timing out (Dec 2026):
+
+ - **Status:** Unresolved; widget removed for now.
+ - **Symptoms:** "context deadline exceeded" when requesting the forecast from api.open-meteo.com.
+ - **Checked:** The releases widget loaded, Pi-hole was not blocking Open-Meteo, and the forecast URL loaded instantly in a PC browser. Host networking did not fix it.
+ - **Cause:** Unknown.
