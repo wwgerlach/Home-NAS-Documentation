@@ -65,9 +65,9 @@ Sensitive details are intentionally omitted.
 
  **Paths:**
 
-| NAS path | 	Container path |	Purpose |
-|---|---|---|
-| `/volume1/docker/glance/config` |	`/app/config`	| glance.yml dashboard config |
+ | NAS path | 	Container path |	Purpose |
+ |---|---|---|
+ | `/volume1/docker/glance/config` |	`/app/config`	| glance.yml dashboard config |
 
  **Update steps:** back up the config folder, stop the project, pull the new image, start it, confirm the page loads
 
@@ -109,9 +109,9 @@ Sensitive details are intentionally omitted.
 
   **Paths:**
 
-| NAS path | Container path | Purpose |
-|---|---|---|
-| `/volume1/docker/pihole/etc-pihole` | `/etc/pihole` | Settings, blocklists, query database |
+  | NAS path | Container path | Purpose |
+  |---|---|---|
+  | `/volume1/docker/pihole/etc-pihole` | `/etc/pihole` | Settings, blocklists, query database |
   
   **Update steps:** back up the config folder, stop the project, pull the new image, start it, confirm DNS resolves and the admin page loads
   
@@ -129,7 +129,7 @@ Sensitive details are intentionally omitted.
     
   | Active Backup | Snapshot Replication | Hyper Backup |
   |---|---|---|
-  | /backups |  /foldername/#snapshot | Synology C2 Storage |
+  | `/backups` | `/foldername/#snapshot` | Synology C2 Storage |
   
   
   **Schedule:**
