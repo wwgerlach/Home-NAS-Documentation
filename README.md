@@ -8,7 +8,7 @@ Sensitive details (passwords, keys, exact IPs) are intentionally omitted.
 
   **Purpose:** File storage, backups, media server, DNS and VPN
   
-  **Last updated:** 12/23/26
+  **Last updated:** 12/29/26
   
   ![Network diagram](images/network-diagram.png)
 
@@ -56,17 +56,12 @@ Sensitive details (passwords, keys, exact IPs) are intentionally omitted.
 
 ### Jellyfin
 
-  **What it does:** Media server
-  
-  **Compose file:** `volume1/docker/jellyfin/compose.yaml`; ![YAML config](files/jellyfin-config.yaml)
-  
-  **Image:** `jellyfin/jellyfin:12.4`
-  
-  **Version (checked Dec 2026):** Server 12.4, Web 12.4, Build 12.4
-  
-  **Runs in:** Container Manager, compose project `jellyfin`
-  
-  **Runs as:** UID 1030, GID 100 (`jellyfin`, in the `users` group)
+  - **What it does:** Media server
+  - **Compose file:** `volume1/docker/jellyfin/compose.yaml`; ![YAML config](files/jellyfin-config.yaml)
+  - **Image:** `jellyfin/jellyfin:12.4`
+  - **Version (checked Dec 2026):** Server 12.4, Web 12.4, Build 12.4
+  - **Runs in:** Container Manager, compose project `jellyfin`
+  - **Runs as:** UID 1030, GID 100 (`jellyfin`, in the `users` group)
   
   **Paths:**
   
@@ -83,31 +78,22 @@ Sensitive details (passwords, keys, exact IPs) are intentionally omitted.
 
 ### Pi-hole
 
-  **What it does:** Network-wide DNS filtering / ad blocking
-  
-  **Compose file:** `volume1/docker/pihole/compose.yaml`; ![YAML config](files/pihole-config.yaml)
-  
-  **Runs in:** Container Manager, compose project `pihole`
-  
-  **Image:** `pihole/pihole:2026.11.0`
-  
-  **Versions (checked Dec 2026):** Core v6.6, FTL v6.9, Web v6.6.1
-  
-  **Networking:** host mode; DNS on port 53 at 10.0.0.131
-  
-  **Web admin:** http://10.0.0.131:8081 (moved from the default port via `FTLCONF_webserver_port`)
-  
-  **DNS listening mode:** `all` (accepts queries on all interfaces); safe here because DNS is not exposed to the internet
-  
-  **Admin password:** set via `FTLCONF_webserver_api_password` (kept out of the repo)
-  
+  - **What it does:** Network-wide DNS filtering / ad blocking
+  - **Compose file:** `volume1/docker/pihole/compose.yaml`; ![YAML config](files/pihole-config.yaml)
+  - **Runs in:** Container Manager, compose project `pihole` 
+  - **Image:** `pihole/pihole:2026.11.0`
+  - **Versions (checked Dec 2026):** Core v6.6, FTL v6.9, Web v6.6.1
+  - **Networking:** host mode; DNS on port 53 at 10.0.0.131
+  - **Web admin:** http://10.0.0.131:8081 (moved from the default port via `FTLCONF_webserver_port`)
+  - **DNS listening mode:** `all` (accepts queries on all interfaces); safe here because DNS is not exposed to the internet
+  - **Admin password:** set via `FTLCONF_webserver_api_password` (kept out of the repo)
+  - **Clients using it:** Tailscale DNS / 2 PCs / Several IoT devices
+
   **Paths:**
 
 | NAS path | Container path | Purpose |
 |---|---|---|
 | `/volume1/docker/pihole/etc-pihole` | `/etc/pihole` | Settings, blocklists, query database |
-  
-  **Clients using it:** Tailscale DNS / 2 PCs / Several IoT devices
   
   **Update steps:** back up the config folder, stop the project, pull the new image, start it, confirm DNS resolves and the admin page loads
   
@@ -152,10 +138,24 @@ Sensitive details (passwords, keys, exact IPs) are intentionally omitted.
   **Tailscale updates:** Automatic updates @ 1:00 PM using Task Scheduler script as root > tailscale update --yes
 
 ## Troubleshooting Log
-
-- **Windows error 1219 when mapping a second share:** Fixed by mapping both shares to the NAS using the same LAN address, \\10.0.0.131\jellyfin and \\10.0.0.131\storage-pool. Windows blocks multiple connections to one server under different credentials or names, and using one address for both avoids this.
-- **"Not accessible / no permission" when mapping the Jellyfin share as the Media account:** Resolved by using the File-storage account for the Windows drive mappings, and keeping Media as the container-only account. Exact cause unknown.
   
-## Lessons Learned
+### Windows error 1219 when mapping a second share:
 
-TBD
+  - **Symptom:** Windows returned error 1219 when mapping the jellyfin share alongside storage-pool.
+  - **Cause:** Windows doesn't allow one user to connect to the same server name with more than one set of credentials.
+  - **Resolution:** Mapped both shares through the same LAN address (\\10.0.0.131\storage-pool and \\10.0.0.131\jellyfin), signed in with the same account, File-storage.
+
+### "Not accessible / no permission" when mapping the Jellyfin share:
+
+  - **Symptom:** Mapping \\10.0.0.131\jellyfin as Media failed, while connecting through the NAS's Tailscale IP worked without a login prompt.
+  - **Likely cause (unconfirmed):** Windows treats the two addresses as separate servers, so it may have been reusing a different saved login for each.
+  - **Resolution:** Used File-storage for the Windows drive mappings and kept Media for the container only, rather than creating another account.
+
+### DNS timeouts and "server not found" while Hyper Backup was running (Dec 2026):
+
+  - **Status:** likely cause found, permanent fix not yet verified.
+  - **Symptoms:** Internet slowed to a crawl during the backup. After configuration changes, including a backup speed limit, Firefox showed "server not found" or loaded pages very slowly.
+  - **Likely cause:** Disk utilization hit 100% during the backup (memory was at 73%), which appears to stall Pi-hole. Tailscale DNS depends on Pi-hole, so lookups failed on the PC.
+  - **Workaround:** tailscale set --accept-dns=false, then ipconfig /flushdns. This bypasses Pi-hole on that PC. Undo with tailscale set --accept-dns=true.
+  - **To do:** Move Pi-hole to a Raspberry Pi, so the DNS isn't taken down by the NAS job.
+  
