@@ -123,7 +123,7 @@ Sensitive details are intentionally omitted.
     
   | Active Backup | Snapshot Replication | Hyper Backup |
   |---|---|---|
-  | Desktops 1 & 2 | All shared folders under Volume 1 | Specific shared folders - backups, homes & storage-pool |
+  | Desktops 1 & 2 | All shared folders under Volume 1 | Specific shared folders - backups, docker, homes & storage-pool |
   
   **Where it goes:**
     
